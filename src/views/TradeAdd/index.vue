@@ -1,10 +1,5 @@
 <template>
   <div class="form-page">
-    <div class="background-decoration">
-      <div class="circle circle-1"></div>
-      <div class="circle circle-2"></div>
-    </div>
-    
     <div class="content-wrapper">
       <div class="header">
         <div class="back-button" @click="goBack">
@@ -12,88 +7,117 @@
             <polyline points="15 18 9 12 15 6"/>
           </svg>
         </div>
-        <h1 class="page-title">新增交易</h1>
+        <h1 class="page-title">{{ isEdit ? '编辑交易' : '新增交易' }}</h1>
       </div>
 
       <div class="form-card">
         <div class="form-group">
-          <label class="form-label">产品ID</label>
-          <input
-            type="number"
-            v-model.number="form.specId"
-            class="form-input"
-            placeholder="请输入产品ID"
+          <label class="form-label">选择物料</label>
+          <van-field
+            v-model="selectedProductName"
+            readonly
+            is-link
+            placeholder="请选择物料"
+            @click="showProductPicker = true"
+            class="custom-field"
           />
+          <van-popup v-model:show="showProductPicker" position="bottom" :style="{ height: '40%' }">
+            <van-picker
+              :columns="productColumns"
+              @confirm="onProductConfirm"
+              @cancel="showProductPicker = false"
+            />
+          </van-popup>
         </div>
 
         <div class="form-group">
-          <label class="form-label">业务类型 (1=进货 2=卖出 3=损耗)</label>
-          <input
-            type="number"
-            v-model.number="form.businessType"
-            class="form-input"
-            placeholder="请输入业务类型"
+          <label class="form-label">业务类型</label>
+          <van-field
+            v-model="selectedBusinessType"
+            readonly
+            is-link
+            placeholder="请选择业务类型"
+            @click="showBusinessPicker = true"
+            class="custom-field"
           />
+          <van-popup v-model:show="showBusinessPicker" position="bottom" :style="{ height: '40%' }">
+            <van-picker
+              :columns="businessColumns"
+              @confirm="onBusinessConfirm"
+              @cancel="showBusinessPicker = false"
+            />
+          </van-popup>
         </div>
 
         <div class="form-group">
           <label class="form-label">交易重量 (克)</label>
-          <input
-            type="number"
+          <van-field
             v-model.number="form.weightG"
-            class="form-input"
+            type="digit"
             placeholder="请输入交易重量"
+            class="custom-field"
           />
         </div>
 
         <div class="form-group">
           <label class="form-label">交易件数</label>
-          <input
-            type="number"
+          <van-field
             v-model.number="form.pieceCount"
-            class="form-input"
+            type="digit"
             placeholder="请输入交易件数"
+            class="custom-field"
           />
         </div>
 
         <div class="form-group">
           <label class="form-label">进货单价 (元/克)</label>
-          <input
-            type="number"
+          <van-field
             v-model.number="form.purchasePrice"
-            class="form-input"
+            type="digit"
             placeholder="请输入进货单价"
+            class="custom-field"
           />
         </div>
 
         <div class="form-group">
           <label class="form-label">卖出单价 (元/克)</label>
-          <input
-            type="number"
+          <van-field
             v-model.number="form.sellPrice"
-            class="form-input"
+            type="digit"
             placeholder="请输入卖出单价"
+            class="custom-field"
           />
         </div>
 
         <div class="form-group">
-          <label class="form-label">客户ID</label>
-          <input
-            type="number"
-            v-model.number="form.customerId"
-            class="form-input"
-            placeholder="请输入客户ID"
+          <label class="form-label">选择客户</label>
+          <van-field
+            v-model="selectedCustomerName"
+            readonly
+            is-link
+            placeholder="请选择客户"
+            @click="showCustomerPicker = true"
+            class="custom-field"
           />
+          <van-popup v-model:show="showCustomerPicker" position="bottom" :style="{ height: '40%' }">
+            <van-picker
+              :columns="customerColumns"
+              @confirm="onCustomerConfirm"
+              @cancel="showCustomerPicker = false"
+            />
+          </van-popup>
         </div>
 
         <div class="form-group">
           <label class="form-label">备注</label>
-          <textarea
+          <van-field
             v-model="form.remark"
-            class="form-textarea"
+            type="textarea"
             placeholder="请输入备注"
             rows="3"
-          ></textarea>
+            autosize
+            class="custom-field"
+          />
         </div>
 
         <div class="button-group">
@@ -106,13 +130,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { post } from '../../utils/request'
+import { ref, onMounted, computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { Field, Popup, Picker } from 'vant'
+import { post, get } from '../../utils/request'
 import { API } from '../../config/api'
 
 const router = useRouter()
+const route = useRoute()
+const isEdit = ref(false)
 const form = ref({
+  flowId: 0,
   specId: 0,
   businessType: 1,
   weightG: 0,
@@ -123,70 +151,165 @@ const form = ref({
   remark: ''
 })
 
+const showProductPicker = ref(false)
+const showBusinessPicker = ref(false)
+const showCustomerPicker = ref(false)
+const productList = ref<any[]>([])
+const customerList = ref<any[]>([])
+const tradeList = ref<any[]>([])
+const selectedProductName = ref('')
+const selectedBusinessType = ref('')
+const selectedCustomerName = ref('')
+
+const businessColumns = [
+  { text: '进货', value: 1 },
+  { text: '卖出', value: 2 },
+  { text: '损耗', value: 3 }
+]
+
+const productColumns = computed(() => {
+  return productList.value.map(item => ({
+    text: item.productName,
+    value: item.specId
+  }))
+})
+
+const customerColumns = computed(() => {
+  return customerList.value.map(item => ({
+    text: item.customerName,
+    value: item.customerId
+  }))
+})
+
+const loadProductList = () => {
+  get(API.SPEC.LIST).then((response: any) => {
+    productList.value = response || []
+  }).catch(() => {
+    console.error('加载物料列表失败')
+  })
+}
+
+const loadCustomerList = () => {
+  get(API.CUSTOMER.LIST).then((data: any[]) => {
+    customerList.value = data
+  }).catch(() => {
+    console.error('加载客户列表失败')
+  })
+}
+
+const loadTradeList = () => {
+  get(API.TRADE.LIST).then((response: any) => {
+    tradeList.value = response || []
+  }).catch(() => {
+    console.error('加载交易列表失败')
+  })
+}
+
+const loadAndFillForm = (id: number) => {
+  // 先确保产品和客户列表加载完成
+  Promise.all([
+    get(API.SPEC.LIST),
+    get(API.CUSTOMER.LIST),
+    get(API.TRADE.LIST)
+  ]).then(([products, customers, trades]) => {
+    productList.value = products || []
+    customerList.value = customers || []
+    tradeList.value = trades || []
+
+    const trade = tradeList.value.find((t: any) => t.flowId === id)
+    if (trade) {
+      // 填充表单数据
+      form.value = {
+        flowId: trade.flowId,
+        specId: trade.specId,
+        businessType: trade.businessType,
+        weightG: trade.weightG,
+        pieceCount: trade.pieceCount,
+        purchasePrice: trade.purchasePrice,
+        sellPrice: trade.sellPrice,
+        customerId: trade.customerId,
+        remark: trade.remark
+      }
+
+      // 设置选择器显示的名称
+      const product = productList.value.find((p: any) => p.specId === trade.specId)
+      if (product) {
+        selectedProductName.value = product.productName
+      }
+
+      const business = businessColumns.find((b: any) => b.value === trade.businessType)
+      if (business) {
+        selectedBusinessType.value = business.text
+      }
+
+      const customer = customerList.value.find((c: any) => c.customerId === trade.customerId)
+      if (customer) {
+        selectedCustomerName.value = customer.customerName
+      }
+    }
+  }).catch(() => {
+    console.error('加载数据失败')
+  })
+}
+
+const onProductConfirm = ({ selectedOptions }: any) => {
+  const selected = selectedOptions[0]
+  selectedProductName.value = selected.text
+  form.value.specId = selected.value
+  
+  const product = productList.value.find(p => p.specId === selected.value)
+  if (product) {
+    form.value.purchasePrice = product.marketPrice || 0
+    form.value.sellPrice = product.marketPrice || 0
+  }
+  
+  showProductPicker.value = false
+}
+
+const onBusinessConfirm = ({ selectedOptions }: any) => {
+  const selected = selectedOptions[0]
+  selectedBusinessType.value = selected.text
+  form.value.businessType = selected.value
+  showBusinessPicker.value = false
+}
+
+const onCustomerConfirm = ({ selectedOptions }: any) => {
+  const selected = selectedOptions[0]
+  selectedCustomerName.value = selected.text
+  form.value.customerId = selected.value
+  showCustomerPicker.value = false
+}
+
 const goBack = () => {
   router.push('/')
 }
 
 const onSubmit = () => {
-  post(API.TRADE.ADD, form.value).then(() => {
+  const api = isEdit.value ? API.TRADE.UPDATE : API.TRADE.ADD
+  post(api, form.value).then(() => {
     router.push('/')
   }).catch(() => {
     console.error('保存交易失败')
   })
 }
+
+onMounted(() => {
+  const id = route.query.id
+  if (id) {
+    isEdit.value = true
+    loadAndFillForm(Number(id))
+  } else {
+    loadProductList()
+    loadCustomerList()
+  }
+})
 </script>
 
 <style scoped>
 .form-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  background: #f5f5f5;
   position: relative;
-  overflow-x: hidden;
-}
-
-.background-decoration {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.circle {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.3;
-  animation: float 8s ease-in-out infinite;
-}
-
-.circle-1 {
-  width: 300px;
-  height: 300px;
-  background: linear-gradient(135deg, #ffd700, #ffed4e);
-  top: -100px;
-  right: -100px;
-  animation-delay: 0s;
-}
-
-.circle-2 {
-  width: 250px;
-  height: 250px;
-  background: linear-gradient(135deg, #f093fb, #f5576c);
-  bottom: -50px;
-  left: -50px;
-  animation-delay: -3s;
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(30px, -30px) scale(1.1);
-  }
 }
 
 .content-wrapper {
@@ -206,43 +329,41 @@ const onSubmit = () => {
 .back-button {
   width: 44px;
   height: 44px;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 14px;
+  background: white;
+  border: 1px solid #e8e8e8;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   margin-right: 12px;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .back-button:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: #fafafa;
   transform: scale(1.05);
 }
 
 .back-button svg {
   width: 24px;
   height: 24px;
-  color: white;
+  color: #333;
 }
 
 .page-title {
   font-size: 24px;
-  font-weight: bold;
-  color: white;
+  font-weight: 600;
+  color: #333;
   margin: 0;
 }
 
 .form-card {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 24px;
+  background: white;
+  border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 
 .form-group {
@@ -252,37 +373,44 @@ const onSubmit = () => {
 .form-label {
   display: block;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.7);
+  color: #666;
   margin-bottom: 8px;
+  font-weight: 500;
 }
 
-.form-input,
-.form-textarea {
-  width: 100%;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 14px;
-  padding: 14px 16px;
-  color: white;
+.custom-field :deep(.van-field) {
+  background: #fafafa;
+  border: 1px solid #e8e8e8;
+  border-radius: 10px;
+  padding: 0 16px;
+  transition: all 0.2s ease;
+}
+
+.custom-field :deep(.van-field--focus) {
+  border-color: #1989fa;
+  background: white;
+}
+
+.custom-field :deep(.van-field__control) {
+  color: #333;
   font-size: 15px;
-  outline: none;
-  transition: all 0.3s ease;
-  box-sizing: border-box;
 }
 
-.form-input::placeholder,
-.form-textarea::placeholder {
-  color: rgba(255, 255, 255, 0.4);
+.custom-field :deep(.van-field__control::placeholder) {
+  color: #ccc;
 }
 
-.form-input:focus,
-.form-textarea:focus {
-  border-color: #ffd700;
-  background: rgba(255, 255, 255, 0.15);
+.custom-field :deep(.van-field__right-icon) {
+  color: #999;
 }
 
-.form-textarea {
-  resize: none;
+.custom-field :deep(.van-cell) {
+  background: transparent;
+  padding: 0;
+}
+
+.custom-field :deep(textarea.van-field__control) {
+  min-height: 80px;
 }
 
 .button-group {
@@ -293,33 +421,32 @@ const onSubmit = () => {
 
 .btn {
   flex: 1;
-  padding: 16px 24px;
-  border-radius: 14px;
+  padding: 14px 24px;
+  border-radius: 10px;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
   border: none;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
 }
 
 .btn-cancel {
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #f5f5f5;
+  color: #666;
 }
 
 .btn-cancel:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: #e8e8e8;
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #ffd700, #ffed4e);
-  color: #1a1a2e;
-  box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+  background: linear-gradient(135deg, #1989fa, #07c160);
+  color: white;
+  box-shadow: 0 4px 12px rgba(25, 137, 250, 0.25);
 }
 
 .btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(25, 137, 250, 0.35);
 }
 </style>

@@ -12,10 +12,15 @@ export const API = {
     DELETE: `${BASE_URL}/customer/delete`
   },
   INVENTORY: {
-    LIST: `${BASE_URL}/inventory/list`
+    LIST: `${BASE_URL}/inventory/list`,
+    ADD: `${BASE_URL}/inventory/add`,
+    UPDATE: `${BASE_URL}/inventory/update`,
+    DELETE: `${BASE_URL}/inventory/delete`
   },
   TRADE: {
     LIST: `${BASE_URL}/trade/list`,
-    ADD: `${BASE_URL}/trade/add`
+    ADD: `${BASE_URL}/trade/add`,
+    UPDATE: `${BASE_URL}/trade/update`,
+    DELETE: `${BASE_URL}/trade/delete`
   }
 }

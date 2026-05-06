@@ -42,6 +42,11 @@ const router = createRouter({
       path: '/trade-add',
       name: 'trade-add',
       component: () => import('../views/TradeAdd/index.vue')
+    },
+    {
+      path: '/trade-detail',
+      name: 'trade-detail',
+      component: () => import('../views/TradeDetail/index.vue')
     }
   ],
 })

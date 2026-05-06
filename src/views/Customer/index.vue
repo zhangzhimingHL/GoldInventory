@@ -1,10 +1,5 @@
 <template>
   <div class="customer">
-    <div class="background-decoration">
-      <div class="circle circle-1"></div>
-      <div class="circle circle-2"></div>
-    </div>
-    
     <div class="content-wrapper">
       <div class="header">
         <div class="back-button" @click="goBack">
@@ -148,54 +143,8 @@ onMounted(() => {
 <style scoped>
 .customer {
   min-height: 100vh;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  background: #f5f5f5;
   position: relative;
-  overflow-x: hidden;
-}
-
-.background-decoration {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.circle {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.3;
-  animation: float 8s ease-in-out infinite;
-}
-
-.circle-1 {
-  width: 300px;
-  height: 300px;
-  background: linear-gradient(135deg, #ffd700, #ffed4e);
-  top: -100px;
-  right: -100px;
-  animation-delay: 0s;
-}
-
-.circle-2 {
-  width: 250px;
-  height: 250px;
-  background: linear-gradient(135deg, #f093fb, #f5576c);
-  bottom: -50px;
-  left: -50px;
-  animation-delay: -3s;
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(30px, -30px) scale(1.1);
-  }
 }
 
 .content-wrapper {
@@ -215,65 +164,63 @@ onMounted(() => {
 .back-button {
   width: 44px;
   height: 44px;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: white;
+  border: 1px solid #e8e8e8;
   border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   margin-right: 12px;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .back-button:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: #fafafa;
   transform: scale(1.05);
 }
 
 .back-button svg {
   width: 24px;
   height: 24px;
-  color: white;
+  color: #333;
 }
 
 .page-title {
   font-size: 24px;
   font-weight: bold;
-  color: white;
+  color: #333;
   margin: 0;
 }
 
 .search-card {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: white;
   border-radius: 20px;
   padding: 16px;
   margin-bottom: 20px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .search-input {
   width: 100%;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #fafafa;
+  border: 1px solid #e8e8e8;
   border-radius: 14px;
   padding: 14px 16px;
-  color: white;
+  color: #333;
   font-size: 15px;
   outline: none;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
 }
 
 .search-input::placeholder {
-  color: rgba(255, 255, 255, 0.5);
+  color: #ccc;
 }
 
 .search-input:focus {
-  border-color: #ffd700;
-  background: rgba(255, 255, 255, 0.15);
+  border-color: #1989fa;
+  background: white;
 }
 
 .customer-list {
@@ -284,40 +231,21 @@ onMounted(() => {
 }
 
 .customer-card {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: white;
   border-radius: 20px;
   padding: 16px;
   display: flex;
   align-items: center;
   cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   position: relative;
   overflow: hidden;
 }
 
 .customer-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
-  border-color: rgba(255, 215, 0, 0.4);
-}
-
-.customer-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), transparent);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.customer-card:hover::before {
-  opacity: 1;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
 }
 
 .customer-avatar {
@@ -332,7 +260,7 @@ onMounted(() => {
   font-weight: bold;
   color: white;
   margin-right: 14px;
-  box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+  box-shadow: 0 4px 12px rgba(79, 172, 254, 0.25);
   position: relative;
   z-index: 1;
 }
@@ -346,18 +274,18 @@ onMounted(() => {
 .customer-name {
   font-size: 16px;
   font-weight: 600;
-  color: white;
+  color: #333;
   margin-bottom: 4px;
 }
 
 .customer-address {
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.7);
+  color: #666;
 }
 
 .customer-phone {
   font-size: 14px;
-  color: #ffd700;
+  color: #1989fa;
   margin-right: 12px;
   position: relative;
   z-index: 1;
@@ -369,28 +297,26 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.6);
+  color: #999;
   font-size: 20px;
   cursor: pointer;
   border-radius: 8px;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
   position: relative;
   z-index: 1;
 }
 
 .more-icon:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
+  background: #f5f5f5;
+  color: #333;
 }
 
 .empty-state {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: white;
   border-radius: 20px;
   padding: 60px 20px;
   text-align: center;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .empty-icon {
@@ -399,7 +325,7 @@ onMounted(() => {
 }
 
 .empty-state p {
-  color: rgba(255, 255, 255, 0.7);
+  color: #666;
   font-size: 15px;
   margin: 0;
 }
@@ -416,14 +342,14 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 8px 30px rgba(255, 215, 0, 0.4);
-  transition: all 0.3s ease;
+  box-shadow: 0 6px 20px rgba(255, 215, 0, 0.3);
+  transition: all 0.2s ease;
   z-index: 100;
 }
 
 .floating-button:hover {
   transform: scale(1.1);
-  box-shadow: 0 12px 40px rgba(255, 215, 0, 0.5);
+  box-shadow: 0 8px 28px rgba(255, 215, 0, 0.4);
 }
 
 .floating-button svg {
@@ -447,14 +373,13 @@ onMounted(() => {
 }
 
 .action-sheet {
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(30px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: white;
   border-radius: 24px;
   width: 100%;
   max-width: 400px;
   overflow: hidden;
   animation: slideUp 0.3s ease;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
 }
 
 @keyframes slideUp {
@@ -471,7 +396,7 @@ onMounted(() => {
 .action-item {
   padding: 18px 24px;
   text-align: center;
-  color: white;
+  color: #333;
   font-size: 16px;
   cursor: pointer;
   transition: background 0.2s ease;
@@ -479,11 +404,11 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid #f0f0f0;
 }
 
 .action-item:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: #fafafa;
 }
 
 .action-item:last-child {
@@ -495,7 +420,7 @@ onMounted(() => {
 }
 
 .action-item.cancel {
-  background: rgba(255, 255, 255, 0.05);
+  background: #fafafa;
   font-weight: 600;
 }
 

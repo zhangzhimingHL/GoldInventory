@@ -1,16 +1,9 @@
 <template>
   <div class="home">
-    <div class="background-decoration">
-      <div class="circle circle-1"></div>
-      <div class="circle circle-2"></div>
-      <div class="circle circle-3"></div>
-    </div>
-    
     <div class="content-wrapper">
       <div class="header">
         <div class="welcome-card">
-          <div class="avatar">
-          </div>
+          <div class="avatar"></div>
           <div class="welcome-text">
             <h1>👋 欢迎回来</h1>
             <p class="operator-name">{{ operatorName }}</p>
@@ -99,7 +92,6 @@
         </div>
       </div>
 
-
     </div>
   </div>
 </template>
@@ -169,63 +161,8 @@ onMounted(() => {
 <style scoped>
 .home {
   min-height: 100vh;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  background: #f5f5f5;
   position: relative;
-  overflow-x: hidden;
-}
-
-.background-decoration {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.circle {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.3;
-  animation: float 8s ease-in-out infinite;
-}
-
-.circle-1 {
-  width: 300px;
-  height: 300px;
-  background: linear-gradient(135deg, #ffd700, #ffed4e);
-  top: -100px;
-  right: -100px;
-  animation-delay: 0s;
-}
-
-.circle-2 {
-  width: 250px;
-  height: 250px;
-  background: linear-gradient(135deg, #f093fb, #f5576c);
-  bottom: -50px;
-  left: -50px;
-  animation-delay: -3s;
-}
-
-.circle-3 {
-  width: 200px;
-  height: 200px;
-  background: linear-gradient(135deg, #4facfe, #00f2fe);
-  top: 50%;
-  left: 50%;
-  animation-delay: -6s;
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(30px, -30px) scale(1.1);
-  }
 }
 
 .content-wrapper {
@@ -241,28 +178,25 @@ onMounted(() => {
 }
 
 .welcome-card {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-radius: 24px;
+  background: white;
+  border-radius: 20px;
   padding: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
   display: flex;
   align-items: center;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 
 .avatar {
   width: 60px;
   height: 60px;
-  border-radius: 20px;
+  border-radius: 16px;
   background: linear-gradient(135deg, #ffd700, #ffed4e);
   margin-right: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 28px;
-  box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.25);
 }
 
 .avatar::before {
@@ -271,7 +205,7 @@ onMounted(() => {
 
 .welcome-text h1 {
   font-size: 18px;
-  color: white;
+  color: #333;
   margin: 0 0 4px 0;
   font-weight: 600;
 }
@@ -285,7 +219,7 @@ onMounted(() => {
 
 .date {
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.7);
+  color: #666;
   margin: 0;
 }
 
@@ -297,47 +231,27 @@ onMounted(() => {
 }
 
 .stat-card {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-radius: 20px;
+  background: white;
+  border-radius: 16px;
   padding: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
   display: flex;
   align-items: center;
   cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   position: relative;
   overflow: hidden;
 }
 
 .stat-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
-  border-color: rgba(255, 255, 255, 0.4);
-}
-
-.stat-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), transparent);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.stat-card:hover::before {
-  opacity: 1;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
 }
 
 .stat-icon-wrapper {
   width: 48px;
   height: 48px;
-  border-radius: 16px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -370,28 +284,28 @@ onMounted(() => {
 .stat-value {
   font-size: 28px;
   font-weight: bold;
-  color: white;
+  color: #333;
   margin: 0;
   line-height: 1;
 }
 
 .stat-label {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.7);
+  color: #666;
   margin: 4px 0 0 0;
 }
 
 .stat-arrow {
   font-size: 20px;
-  color: rgba(255, 255, 255, 0.5);
+  color: #ccc;
   position: relative;
   z-index: 1;
-  transition: transform 0.3s ease;
+  transition: transform 0.2s ease;
 }
 
 .stat-card:hover .stat-arrow {
   transform: translateX(5px);
-  color: #ffd700;
+  color: #1989fa;
 }
 
 .menu-section {
@@ -400,7 +314,7 @@ onMounted(() => {
 
 .section-title {
   font-size: 18px;
-  color: white;
+  color: #333;
   margin: 0 0 16px 0;
   font-weight: 600;
 }
@@ -412,55 +326,35 @@ onMounted(() => {
 }
 
 .menu-item {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-radius: 20px;
+  background: white;
+  border-radius: 16px;
   padding: 24px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
   display: flex;
   flex-direction: column;
   align-items: center;
   cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   position: relative;
   overflow: hidden;
 }
 
 .menu-item:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
-  border-color: rgba(255, 255, 255, 0.4);
-}
-
-.menu-item::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), transparent);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.menu-item:hover::before {
-  opacity: 1;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
 }
 
 .menu-icon-wrapper {
   width: 56px;
   height: 56px;
-  border-radius: 20px;
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 12px;
   position: relative;
   z-index: 1;
-  transition: transform 0.3s ease;
+  transition: transform 0.2s ease;
 }
 
 .menu-item:hover .menu-icon-wrapper {
@@ -494,7 +388,7 @@ onMounted(() => {
 
 .menu-item span {
   font-size: 14px;
-  color: white;
+  color: #333;
   font-weight: 500;
   position: relative;
   z-index: 1;

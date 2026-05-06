@@ -1,10 +1,5 @@
 <template>
   <div class="form-page">
-    <div class="background-decoration">
-      <div class="circle circle-1"></div>
-      <div class="circle circle-2"></div>
-    </div>
-    
     <div class="content-wrapper">
       <div class="header">
         <div class="back-button" @click="goBack">
@@ -71,12 +66,12 @@ const form = ref({
 const isEdit = ref(false)
 
 const goBack = () => {
-  router.push('/customer')
+  router.push('/')
 }
 
 const onSubmit = () => {
   post(API.CUSTOMER.ADD, form.value).then(() => {
-    router.push('/customer')
+    router.push('/')
   }).catch(() => {
     console.error('保存客户失败')
   })
@@ -102,54 +97,8 @@ onMounted(() => {
 <style scoped>
 .form-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  background: #f5f5f5;
   position: relative;
-  overflow-x: hidden;
-}
-
-.background-decoration {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.circle {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.3;
-  animation: float 8s ease-in-out infinite;
-}
-
-.circle-1 {
-  width: 300px;
-  height: 300px;
-  background: linear-gradient(135deg, #ffd700, #ffed4e);
-  top: -100px;
-  right: -100px;
-  animation-delay: 0s;
-}
-
-.circle-2 {
-  width: 250px;
-  height: 250px;
-  background: linear-gradient(135deg, #f093fb, #f5576c);
-  bottom: -50px;
-  left: -50px;
-  animation-delay: -3s;
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(30px, -30px) scale(1.1);
-  }
 }
 
 .content-wrapper {
@@ -169,43 +118,41 @@ onMounted(() => {
 .back-button {
   width: 44px;
   height: 44px;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: white;
+  border: 1px solid #e8e8e8;
   border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   margin-right: 12px;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .back-button:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: #fafafa;
   transform: scale(1.05);
 }
 
 .back-button svg {
   width: 24px;
   height: 24px;
-  color: white;
+  color: #333;
 }
 
 .page-title {
   font-size: 24px;
   font-weight: bold;
-  color: white;
+  color: #333;
   margin: 0;
 }
 
 .form-card {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 24px;
+  background: white;
+  border-radius: 20px;
   padding: 24px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 
 .form-group {
@@ -215,33 +162,34 @@ onMounted(() => {
 .form-label {
   display: block;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.7);
+  color: #666;
   margin-bottom: 8px;
+  font-weight: 500;
 }
 
 .form-input,
 .form-textarea {
   width: 100%;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #fafafa;
+  border: 1px solid #e8e8e8;
   border-radius: 14px;
   padding: 14px 16px;
-  color: white;
+  color: #333;
   font-size: 15px;
   outline: none;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
   box-sizing: border-box;
 }
 
 .form-input::placeholder,
 .form-textarea::placeholder {
-  color: rgba(255, 255, 255, 0.4);
+  color: #ccc;
 }
 
 .form-input:focus,
 .form-textarea:focus {
-  border-color: #ffd700;
-  background: rgba(255, 255, 255, 0.15);
+  border-color: #1989fa;
+  background: white;
 }
 
 .form-textarea {
@@ -262,27 +210,27 @@ onMounted(() => {
   font-weight: 600;
   cursor: pointer;
   border: none;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
 }
 
 .btn-cancel {
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #f5f5f5;
+  color: #666;
+  border: 1px solid #e8e8e8;
 }
 
 .btn-cancel:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: #e8e8e8;
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #ffd700, #ffed4e);
-  color: #1a1a2e;
-  box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+  background: linear-gradient(135deg, #1989fa, #07c160);
+  color: white;
+  box-shadow: 0 4px 12px rgba(25, 137, 250, 0.25);
 }
 
 .btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(25, 137, 250, 0.35);
 }
 </style>
