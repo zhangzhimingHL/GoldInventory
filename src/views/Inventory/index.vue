@@ -176,7 +176,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { Field, Popup, Picker } from 'vant'
+import { Field, Popup, Picker, showToast } from 'vant'
 import { get, post } from '../../utils/request'
 import { API } from '../../config/api'
 
@@ -267,11 +267,16 @@ const saveAdd = () => {
     alert('请选择物料')
     return
   }
-  post(API.INVENTORY.ADD, addForm.value).then(() => {
+  post(API.INVENTORY.ADD, addForm.value).then((res: any) => {
+    if (res?.code === 1) {
+      showToast(res.msg || '该规格已存在库存，已累加')
+    } else {
+      showToast('新增库存成功')
+    }
     loadInventory()
     closeAddDialog()
   }).catch(() => {
-    console.error('新增库存失败')
+    showToast('新增库存失败')
   })
 }
 
@@ -292,10 +297,11 @@ const closeEditDialog = () => {
 
 const saveEdit = () => {
   post(API.INVENTORY.UPDATE, editForm.value).then(() => {
+    showToast('更新库存成功')
     loadInventory()
     closeEditDialog()
   }).catch(() => {
-    console.error('更新库存失败')
+    showToast('更新库存失败')
   })
 }
 
@@ -307,10 +313,11 @@ const showDeleteConfirm = (item: any) => {
 const handleDelete = () => {
   if (!deletingItem.value) return
   post(API.INVENTORY.DELETE, { summaryId: deletingItem.value.summaryId }).then(() => {
+    showToast('删除库存成功')
     loadInventory()
     showDeleteDialog.value = false
   }).catch(() => {
-    console.error('删除库存失败')
+    showToast('删除库存失败')
   })
 }
 

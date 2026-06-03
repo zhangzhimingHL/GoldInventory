@@ -63,6 +63,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { showToast } from 'vant'
 import { post } from '../../utils/request'
 import { API } from '../../config/api'
 
@@ -82,9 +83,12 @@ const goBack = () => {
 
 const onSubmit = () => {
   post(API.SPEC.ADD, form.value).then(() => {
-    router.push('/')
+    showToast('新增产品成功')
+    setTimeout(() => {
+      router.push('/')
+    }, 1500)
   }).catch(() => {
-    console.error('保存产品失败')
+    showToast('保存产品失败')
   })
 }
 

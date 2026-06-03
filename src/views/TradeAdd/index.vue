@@ -132,7 +132,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { Field, Popup, Picker } from 'vant'
+import { Field, Popup, Picker, showToast } from 'vant'
 import { post, get } from '../../utils/request'
 import { API } from '../../config/api'
 
@@ -286,10 +286,14 @@ const goBack = () => {
 
 const onSubmit = () => {
   const api = isEdit.value ? API.TRADE.UPDATE : API.TRADE.ADD
+  const message = isEdit.value ? '编辑交易成功' : '新增交易成功'
   post(api, form.value).then(() => {
-    router.push('/')
+    showToast(message)
+    setTimeout(() => {
+      router.push('/')
+    }, 1500)
   }).catch(() => {
-    console.error('保存交易失败')
+    showToast('保存交易失败')
   })
 }
 

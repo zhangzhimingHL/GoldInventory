@@ -487,17 +487,17 @@ onMounted(() => {
 
 .type-in {
   background: #95de64;
-  color: #52c41a;
+  color: white;
 }
 
 .type-out {
   background: #40a9ff;
-  color: #1890ff;
+  color: white;
 }
 
 .type-loss {
   background: #ff4d4f;
-  color: #f5222d;
+  color: white;
 }
 
 .trade-time {

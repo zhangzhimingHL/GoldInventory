@@ -22,6 +22,11 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, '')
       }
-    }
+    },
+    host:true, // 监听0.0.0.0，内网/隧道可访问
+    allowedHosts:[
+      "spelling-displaying-accommodate-deborah.trycloudflare.com",
+      "localhost","127.0.0.1"
+    ]
   }
 })
