@@ -7,7 +7,7 @@
             <polyline points="15 18 9 12 15 6"/>
           </svg>
         </div>
-        <h1 class="page-title">{{ isEdit ? '编辑产品' : '新增产品' }}</h1>
+        <h1 class="page-title">新增产品</h1>
       </div>
 
       <div class="form-card">
@@ -53,7 +53,9 @@
 
         <div class="button-group">
           <button class="btn btn-cancel" @click="goBack">取消</button>
-          <button class="btn btn-primary" @click="onSubmit">保存</button>
+          <button class="btn btn-primary" :disabled="submitting" @click="onSubmit">
+            {{ submitting ? '提交中...' : '保存' }}
+          </button>
         </div>
       </div>
     </div>
@@ -61,53 +63,55 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
-import { post } from '../../utils/request'
+import { post, getErrorMessage } from '../../utils/request'
 import { API } from '../../config/api'
 
 const router = useRouter()
-const route = useRoute()
 const form = ref({
   productName: '',
   productType: '',
   pureGoldRate: 0,
   marketPrice: 0
 })
-const isEdit = ref(false)
+const submitting = ref(false)
 
 const goBack = () => {
-  router.push('/')
+  router.push('/spec')
 }
 
 const onSubmit = () => {
+  if (!form.value.productName.trim()) {
+    showToast('请输入产品名称')
+    return
+  }
+  if (!form.value.productType.trim()) {
+    showToast('请输入产品类型')
+    return
+  }
+  if (form.value.pureGoldRate <= 0 || form.value.pureGoldRate > 100) {
+    showToast('黄金纯度必须在 0 到 100 之间')
+    return
+  }
+  if (form.value.marketPrice <= 0) {
+    showToast('市场单价必须大于 0')
+    return
+  }
+
+  submitting.value = true
   post(API.SPEC.ADD, form.value).then(() => {
     showToast('新增产品成功')
     setTimeout(() => {
-      router.push('/')
+      router.push('/spec')
     }, 1500)
-  }).catch(() => {
-    showToast('保存产品失败')
+  }).catch((error: unknown) => {
+    showToast(getErrorMessage(error, '保存产品失败'))
+  }).finally(() => {
+    submitting.value = false
   })
 }
-
-const loadSpec = (id: number) => {
-  form.value = {
-    productName: '足金999戒指',
-    productType: '戒指',
-    pureGoldRate: 99.99,
-    marketPrice: 520
-  }
-}
-
-onMounted(() => {
-  const id = route.query.id
-  if (id) {
-    isEdit.value = true
-    loadSpec(Number(id))
-  }
-})
 </script>
 
 <style scoped>
@@ -241,5 +245,11 @@ onMounted(() => {
 .btn-primary:hover {
   transform: translateY(-1px);
   box-shadow: 0 6px 20px rgba(25, 137, 250, 0.35);
+}
+
+.btn-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  transform: none;
 }
 </style>

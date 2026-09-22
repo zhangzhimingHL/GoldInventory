@@ -8,6 +8,15 @@
           </svg>
         </div>
         <h1 class="page-title">客户管理</h1>
+        <button type="button" class="floating-button" @click="goToAddCustomer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <line x1="12" y1="12" x2="12" y2="5"/>
+            <line x1="12" y1="12" x2="19" y2="12"/>
+            <line x1="12" y1="12" x2="12" y2="19"/>
+            <line x1="12" y1="12" x2="5" y2="12"/>
+          </svg>
+          <span>新增客户</span>
+        </button>
       </div>
 
       <div class="search-card">
@@ -24,7 +33,6 @@
           v-for="item in filteredCustomers"
           :key="item.customerId"
           class="customer-card"
-          @click="editCustomer(item)"
         >
           <div class="customer-avatar">{{ item.customerName?.charAt(0) || '客' }}</div>
           <div class="customer-content">
@@ -32,7 +40,6 @@
             <div class="customer-address">{{ item.customerAddress || '无地址' }}</div>
           </div>
           <div class="customer-phone">{{ item.customerPhone }}</div>
-          <div class="more-icon" @click.stop="showActionSheet(item)">⋮</div>
         </div>
 
         <div v-if="customers.length === 0 && !loading" class="empty-state">
@@ -42,45 +49,19 @@
       </div>
     </div>
 
-    <div class="floating-button" @click="goToAddCustomer">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-        <line x1="12" y1="12" x2="12" y2="5"/>
-        <line x1="12" y1="12" x2="19" y2="12"/>
-        <line x1="12" y1="12" x2="12" y2="19"/>
-        <line x1="12" y1="12" x2="5" y2="12"/>
-      </svg>
-    </div>
-
-    <div v-if="showAction" class="action-sheet-overlay" @click="showAction = false">
-      <div class="action-sheet" @click.stop>
-        <div class="action-item" @click="handleActionSelect('edit')">
-          <span class="action-icon">✏️</span>
-          <span>编辑</span>
-        </div>
-        <div class="action-item delete" @click="handleActionSelect('delete')">
-          <span class="action-icon">🗑️</span>
-          <span>删除</span>
-        </div>
-        <div class="action-item cancel" @click="showAction = false">
-          <span>取消</span>
-        </div>
-      </div>
-    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { get, del } from '../../utils/request'
+import { get } from '../../utils/request'
 import { API } from '../../config/api'
 
 const router = useRouter()
 const customers = ref<any[]>([])
 const loading = ref(false)
 const searchValue = ref('')
-const showAction = ref(false)
-const currentCustomer = ref<any>(null)
 
 const filteredCustomers = computed(() => {
   if (!searchValue.value) return customers.value
@@ -107,32 +88,6 @@ const goBack = () => {
 
 const goToAddCustomer = () => {
   router.push('/customer-add')
-}
-
-const editCustomer = (customer: any) => {
-  router.push(`/customer-add?id=${customer.customerId}`)
-}
-
-const showActionSheet = (customer: any) => {
-  currentCustomer.value = customer
-  showAction.value = true
-}
-
-const handleActionSelect = (action: string) => {
-  if (action === 'edit') {
-    editCustomer(currentCustomer.value)
-  } else if (action === 'delete') {
-    deleteCustomer(currentCustomer.value.customerId)
-  }
-  showAction.value = false
-}
-
-const deleteCustomer = (id: number) => {
-  del(`${API.CUSTOMER.DELETE}/${id}`).then(() => {
-    customers.value = customers.value.filter(item => item.customerId !== id)
-  }).catch(() => {
-    console.error('删除客户失败')
-  })
 }
 
 onMounted(() => {
@@ -192,6 +147,7 @@ onMounted(() => {
   font-weight: bold;
   color: #333;
   margin: 0;
+  flex: 1;
 }
 
 .search-card {
@@ -331,16 +287,17 @@ onMounted(() => {
 }
 
 .floating-button {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  width: 60px;
-  height: 60px;
+  position: static;
+  width: auto;
+  height: 40px;
+  padding: 0 15px;
   background: linear-gradient(135deg, #ffd700, #ffed4e);
-  border-radius: 20px;
+  border: 0;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 7px;
   cursor: pointer;
   box-shadow: 0 6px 20px rgba(255, 215, 0, 0.3);
   transition: all 0.2s ease;
@@ -348,14 +305,40 @@ onMounted(() => {
 }
 
 .floating-button:hover {
-  transform: scale(1.1);
+  transform: translateY(-1px);
   box-shadow: 0 8px 28px rgba(255, 215, 0, 0.4);
 }
 
 .floating-button svg {
-  width: 28px;
-  height: 28px;
+  width: 19px;
+  height: 19px;
   color: #1a1a2e;
+}
+
+.floating-button span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 820px) {
+  .floating-button {
+    position: fixed;
+    right: 16px;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    width: 54px;
+    height: 54px;
+    padding: 0;
+    border-radius: 16px;
+  }
+
+  .floating-button svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .floating-button span {
+    display: none;
+  }
 }
 
 .action-sheet-overlay {

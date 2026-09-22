@@ -8,9 +8,7 @@
           </svg>
         </div>
         <h1 class="page-title">交易管理</h1>
-        <div class="manage-btn" @click="toggleManageMode">
-          {{ isManageMode ? '完成' : '管理' }}
-        </div>
+        <div class="audit-label">流水只读</div>
       </div>
 
       <div v-if="isManageMode" class="manage-bar">
@@ -224,10 +222,10 @@ const getIconClass = (type: number) => {
 
 const getIconEmoji = (type: number) => {
   switch (type) {
-    case 1: return '📥'
-    case 2: return '📤'
-    case 3: return '⚠️'
-    default: return '📋'
+    case 1: return '＋'
+    case 2: return '−'
+    case 3: return '!'
+    default: return '·'
   }
 }
 
@@ -302,6 +300,14 @@ onMounted(() => {
   border: none;
   transition: all 0.2s ease;
   box-shadow: 0 2px 8px rgba(25, 137, 250, 0.3);
+}
+
+.audit-label {
+  padding: 8px 12px;
+  color: #888;
+  background: #fff;
+  border-radius: 10px;
+  font-size: 13px;
 }
 
 .manage-btn:hover {

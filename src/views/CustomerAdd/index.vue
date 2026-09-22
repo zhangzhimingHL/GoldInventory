@@ -7,7 +7,7 @@
             <polyline points="15 18 9 12 15 6"/>
           </svg>
         </div>
-        <h1 class="page-title">{{ isEdit ? '编辑客户' : '新增客户' }}</h1>
+        <h1 class="page-title">新增客户</h1>
       </div>
 
       <div class="form-card">
@@ -43,7 +43,9 @@
 
         <div class="button-group">
           <button class="btn btn-cancel" @click="goBack">取消</button>
-          <button class="btn btn-primary" @click="onSubmit">保存</button>
+          <button class="btn btn-primary" :disabled="submitting" @click="onSubmit">
+            {{ submitting ? '提交中...' : '保存' }}
+          </button>
         </div>
       </div>
     </div>
@@ -51,51 +53,46 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
-import { post } from '../../utils/request'
+import { post, getErrorMessage } from '../../utils/request'
 import { API } from '../../config/api'
 
 const router = useRouter()
-const route = useRoute()
 const form = ref({
   customerName: '',
   customerPhone: '',
   customerAddress: ''
 })
-const isEdit = ref(false)
+const submitting = ref(false)
 
 const goBack = () => {
-  router.push('/')
+  router.push('/customer')
 }
 
 const onSubmit = () => {
+  if (!form.value.customerName.trim()) {
+    showToast('请输入客户姓名')
+    return
+  }
+  if (!/^1[3-9]\d{9}$/.test(form.value.customerPhone.trim())) {
+    showToast('请输入有效的 11 位手机号')
+    return
+  }
+
+  submitting.value = true
   post(API.CUSTOMER.ADD, form.value).then(() => {
     showToast('新增客户成功')
     setTimeout(() => {
-      router.push('/')
+      router.push('/customer')
     }, 1500)
-  }).catch(() => {
-    showToast('保存客户失败')
+  }).catch((error: unknown) => {
+    showToast(getErrorMessage(error, '保存客户失败'))
+  }).finally(() => {
+    submitting.value = false
   })
 }
-
-const loadCustomer = (id: number) => {
-  form.value = {
-    customerName: '张三',
-    customerPhone: '13800138000',
-    customerAddress: '北京市朝阳区'
-  }
-}
-
-onMounted(() => {
-  const id = route.query.id
-  if (id) {
-    isEdit.value = true
-    loadCustomer(Number(id))
-  }
-})
 </script>
 
 <style scoped>
@@ -236,5 +233,11 @@ onMounted(() => {
 .btn-primary:hover {
   transform: translateY(-1px);
   box-shadow: 0 6px 20px rgba(25, 137, 250, 0.35);
+}
+
+.btn-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  transform: none;
 }
 </style>

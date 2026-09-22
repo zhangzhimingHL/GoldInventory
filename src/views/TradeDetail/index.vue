@@ -63,9 +63,7 @@
             <span class="detail-value">{{ enrichedDetail.remark }}</span>
           </div>
         </div>
-        <div class="detail-footer">
-          <button class="btn btn-edit" @click="goToEdit">修改</button>
-        </div>
+        <div class="detail-footer audit-note">交易流水用于审计，不支持直接修改</div>
       </div>
 
       <div v-else class="empty-state">
@@ -116,7 +114,7 @@ const loadDetail = () => {
 
   loading.value = true
   // 先尝试获取单个交易详情，如果没有单独接口，就从列表中查找
-  get(API.TRADE.LIST).then((response: any) => {
+  get<any[]>(API.TRADE.LIST).then((response) => {
     const found = response.find((item: any) => item.flowId === Number(id))
     detail.value = found || null
   }).catch(() => {
@@ -127,7 +125,7 @@ const loadDetail = () => {
 }
 
 const loadProductList = () => {
-  get(API.SPEC.LIST).then((response: any) => {
+  get<any[]>(API.SPEC.LIST).then((response) => {
     productList.value = response || []
   }).catch(() => {
     console.error('加载物料列表失败')
@@ -135,7 +133,7 @@ const loadProductList = () => {
 }
 
 const loadCustomerList = () => {
-  get(API.CUSTOMER.LIST).then((data: any[]) => {
+  get<any[]>(API.CUSTOMER.LIST).then((data) => {
     customerList.value = data
   }).catch(() => {
     console.error('加载客户列表失败')
@@ -144,10 +142,6 @@ const loadCustomerList = () => {
 
 const goBack = () => {
   router.push('/trade')
-}
-
-const goToEdit = () => {
-  router.push({ path: '/trade-add', query: { id: route.query.id } })
 }
 
 const getTypeText = (type: number) => {
@@ -379,6 +373,12 @@ onMounted(() => {
 .detail-footer {
   padding: 24px;
   border-top: 1px solid #f0f0f0;
+}
+
+.audit-note {
+  color: #888;
+  font-size: 13px;
+  text-align: center;
 }
 
 .btn {

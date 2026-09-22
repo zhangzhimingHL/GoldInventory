@@ -3,10 +3,10 @@
     <div class="content-wrapper">
       <div class="header">
         <div class="welcome-card">
-          <div class="avatar"></div>
+          <div class="avatar">GI</div>
           <div class="welcome-text">
-            <h1>👋 欢迎回来</h1>
-            <p class="operator-name">{{ operatorName }}</p>
+            <p class="eyebrow">GOLDEN INVENTORY</p>
+            <h1>库存与交易工作台</h1>
             <p class="date">{{ currentDate }}</p>
           </div>
         </div>
@@ -35,6 +35,19 @@
           <div class="stat-info">
             <p class="stat-value">{{ specCount }}</p>
             <p class="stat-label">产品数量</p>
+          </div>
+          <div class="stat-arrow">→</div>
+        </div>
+
+        <div class="stat-card" @click="goToTrade">
+          <div class="stat-icon-wrapper history-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <p class="stat-value">{{ tradeCount }}</p>
+            <p class="stat-label">交易流水</p>
           </div>
           <div class="stat-arrow">→</div>
         </div>
@@ -103,9 +116,9 @@ import { get } from '../../utils/request'
 import { API } from '../../config/api'
 
 const router = useRouter()
-const operatorName = ref('管理员')
 const inventoryCount = ref(0)
 const specCount = ref(0)
+const tradeCount = ref(0)
 
 const currentDate = computed(() => {
   const date = new Date()
@@ -120,10 +133,12 @@ const currentDate = computed(() => {
 const loadStats = () => {
   Promise.all([
     get(API.INVENTORY.LIST),
-    get(API.SPEC.LIST)
-  ]).then(([inventory, specs]: any[]) => {
+    get(API.SPEC.LIST),
+    get(API.TRADE.LIST)
+  ]).then(([inventory, specs, trades]: any[]) => {
     inventoryCount.value = inventory.length
     specCount.value = specs.length
+    tradeCount.value = trades.length
   }).catch(() => {
     console.error('加载统计数据失败')
   })
@@ -178,7 +193,7 @@ onMounted(() => {
 }
 
 .welcome-card {
-  background: white;
+  background: #22262b;
   border-radius: 20px;
   padding: 24px;
   display: flex;
@@ -189,43 +204,43 @@ onMounted(() => {
 .avatar {
   width: 60px;
   height: 60px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #ffd700, #ffed4e);
+  border-radius: 12px;
+  background: #b78838;
+  color: white;
   margin-right: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 28px;
-  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.25);
-}
-
-.avatar::before {
-  content: '👑';
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  box-shadow: none;
 }
 
 .welcome-text h1 {
-  font-size: 18px;
-  color: #333;
+  font-size: 24px;
+  color: #fff;
   margin: 0 0 4px 0;
   font-weight: 600;
 }
 
-.operator-name {
-  font-size: 24px;
-  color: #ffd700;
-  margin: 0 0 4px 0;
-  font-weight: bold;
+.eyebrow {
+  margin: 0 0 7px;
+  color: #d7b978;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
 }
 
 .date {
   font-size: 14px;
-  color: #666;
+  color: #b9bcc0;
   margin: 0;
 }
 
 .stats-section {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
   margin-bottom: 30px;
 }
@@ -261,13 +276,13 @@ onMounted(() => {
 }
 
 .inventory-icon {
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  color: white;
+  background: #f3ead8;
+  color: #7d571b;
 }
 
 .spec-icon {
-  background: linear-gradient(135deg, #f093fb, #f5576c);
-  color: white;
+  background: #f3ead8;
+  color: #7d571b;
 }
 
 .stat-icon-wrapper svg {
@@ -362,23 +377,23 @@ onMounted(() => {
 }
 
 .trade-icon {
-  background: linear-gradient(135deg, #ffd700, #ffed4e);
-  color: #1a1a2e;
+  background: #f3ead8;
+  color: #7d571b;
 }
 
 .add-icon {
-  background: linear-gradient(135deg, #4facfe, #00f2fe);
-  color: white;
+  background: #ece8df;
+  color: #4f5358;
 }
 
 .customer-icon {
-  background: linear-gradient(135deg, #f093fb, #f5576c);
-  color: white;
+  background: #ece8df;
+  color: #4f5358;
 }
 
 .history-icon {
-  background: linear-gradient(135deg, #43e97b, #38f9d7);
-  color: white;
+  background: #ece8df;
+  color: #4f5358;
 }
 
 .menu-icon-wrapper svg {

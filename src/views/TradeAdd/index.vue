@@ -7,59 +7,47 @@
             <polyline points="15 18 9 12 15 6"/>
           </svg>
         </div>
-        <h1 class="page-title">{{ isEdit ? '编辑交易' : '新增交易' }}</h1>
+        <h1 class="page-title">新增交易</h1>
       </div>
 
       <div class="form-card">
         <div class="form-group">
           <label class="form-label">选择物料</label>
-          <van-field
-            v-model="selectedProductName"
-            readonly
-            is-link
-            placeholder="请选择物料"
-            @click="showProductPicker = true"
-            class="custom-field"
-          />
-          <van-popup v-model:show="showProductPicker" position="bottom" :style="{ height: '40%' }">
-            <van-picker
-              :columns="productColumns"
-              @confirm="onProductConfirm"
-              @cancel="showProductPicker = false"
-            />
-          </van-popup>
+          <select v-model.number="form.specId" class="form-select" @change="onProductChange">
+            <option :value="0" disabled>请选择物料</option>
+            <option v-for="product in productList" :key="product.specId" :value="product.specId">
+              {{ product.productName }}
+            </option>
+          </select>
         </div>
 
         <div class="form-group">
           <label class="form-label">业务类型</label>
-          <van-field
-            v-model="selectedBusinessType"
-            readonly
-            is-link
-            placeholder="请选择业务类型"
-            @click="showBusinessPicker = true"
-            class="custom-field"
-          />
-          <van-popup v-model:show="showBusinessPicker" position="bottom" :style="{ height: '40%' }">
-            <van-picker
-              :columns="businessColumns"
-              @confirm="onBusinessConfirm"
-              @cancel="showBusinessPicker = false"
-            />
-          </van-popup>
+          <div class="business-segments" role="group" aria-label="业务类型">
+            <button
+              v-for="item in businessColumns"
+              :key="item.value"
+              type="button"
+              class="segment-button"
+              :class="{ active: form.businessType === item.value }"
+              @click="setBusinessType(item.value)"
+            >
+              {{ item.text }}
+            </button>
+          </div>
         </div>
 
         <div class="form-group">
           <label class="form-label">交易重量 (克)</label>
           <van-field
             v-model.number="form.weightG"
-            type="digit"
+            type="number"
             placeholder="请输入交易重量"
             class="custom-field"
           />
         </div>
 
-        <div class="form-group">
+        <div v-if="form.businessType !== 3" class="form-group">
           <label class="form-label">交易件数</label>
           <van-field
             v-model.number="form.pieceCount"
@@ -69,43 +57,34 @@
           />
         </div>
 
-        <div class="form-group">
-          <label class="form-label">进货单价 (元/克)</label>
+        <div v-if="form.businessType !== 3" class="form-group">
+          <label class="form-label">{{ form.businessType === 1 ? '进货单价' : '成本单价' }} (元/克)</label>
           <van-field
             v-model.number="form.purchasePrice"
-            type="digit"
-            placeholder="请输入进货单价"
+            type="number"
+            :placeholder="form.businessType === 1 ? '请输入进货单价' : '请输入本批商品成本单价'"
             class="custom-field"
           />
         </div>
 
-        <div class="form-group">
+        <div v-if="form.businessType === 2" class="form-group">
           <label class="form-label">卖出单价 (元/克)</label>
           <van-field
             v-model.number="form.sellPrice"
-            type="digit"
+            type="number"
             placeholder="请输入卖出单价"
             class="custom-field"
           />
         </div>
 
-        <div class="form-group">
+        <div v-if="form.businessType === 2" class="form-group">
           <label class="form-label">选择客户</label>
-          <van-field
-            v-model="selectedCustomerName"
-            readonly
-            is-link
-            placeholder="请选择客户"
-            @click="showCustomerPicker = true"
-            class="custom-field"
-          />
-          <van-popup v-model:show="showCustomerPicker" position="bottom" :style="{ height: '40%' }">
-            <van-picker
-              :columns="customerColumns"
-              @confirm="onCustomerConfirm"
-              @cancel="showCustomerPicker = false"
-            />
-          </van-popup>
+          <select v-model.number="form.customerId" class="form-select">
+            <option :value="0" disabled>请选择客户</option>
+            <option v-for="customer in customerList" :key="customer.customerId" :value="customer.customerId">
+              {{ customer.customerName }}
+            </option>
+          </select>
         </div>
 
         <div class="form-group">
@@ -122,7 +101,9 @@
 
         <div class="button-group">
           <button class="btn btn-cancel" @click="goBack">取消</button>
-          <button class="btn btn-primary" @click="onSubmit">保存</button>
+          <button class="btn btn-primary" :disabled="submitting" @click="onSubmit">
+            {{ submitting ? '提交中...' : '保存' }}
+          </button>
         </div>
       </div>
     </div>
@@ -130,17 +111,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-import { Field, Popup, Picker, showToast } from 'vant'
-import { post, get } from '../../utils/request'
+import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { showToast } from 'vant'
+import { post, get, getErrorMessage } from '../../utils/request'
 import { API } from '../../config/api'
 
 const router = useRouter()
-const route = useRoute()
-const isEdit = ref(false)
 const form = ref({
-  flowId: 0,
   specId: 0,
   businessType: 1,
   weightG: 0,
@@ -151,15 +129,9 @@ const form = ref({
   remark: ''
 })
 
-const showProductPicker = ref(false)
-const showBusinessPicker = ref(false)
-const showCustomerPicker = ref(false)
 const productList = ref<any[]>([])
 const customerList = ref<any[]>([])
-const tradeList = ref<any[]>([])
-const selectedProductName = ref('')
-const selectedBusinessType = ref('')
-const selectedCustomerName = ref('')
+const submitting = ref(false)
 
 const businessColumns = [
   { text: '进货', value: 1 },
@@ -167,22 +139,8 @@ const businessColumns = [
   { text: '损耗', value: 3 }
 ]
 
-const productColumns = computed(() => {
-  return productList.value.map(item => ({
-    text: item.productName,
-    value: item.specId
-  }))
-})
-
-const customerColumns = computed(() => {
-  return customerList.value.map(item => ({
-    text: item.customerName,
-    value: item.customerId
-  }))
-})
-
 const loadProductList = () => {
-  get(API.SPEC.LIST).then((response: any) => {
+  get<any[]>(API.SPEC.LIST).then((response) => {
     productList.value = response || []
   }).catch(() => {
     console.error('加载物料列表失败')
@@ -190,122 +148,91 @@ const loadProductList = () => {
 }
 
 const loadCustomerList = () => {
-  get(API.CUSTOMER.LIST).then((data: any[]) => {
+  get<any[]>(API.CUSTOMER.LIST).then((data) => {
     customerList.value = data
   }).catch(() => {
     console.error('加载客户列表失败')
   })
 }
 
-const loadTradeList = () => {
-  get(API.TRADE.LIST).then((response: any) => {
-    tradeList.value = response || []
-  }).catch(() => {
-    console.error('加载交易列表失败')
-  })
-}
-
-const loadAndFillForm = (id: number) => {
-  // 先确保产品和客户列表加载完成
-  Promise.all([
-    get(API.SPEC.LIST),
-    get(API.CUSTOMER.LIST),
-    get(API.TRADE.LIST)
-  ]).then(([products, customers, trades]) => {
-    productList.value = products || []
-    customerList.value = customers || []
-    tradeList.value = trades || []
-
-    const trade = tradeList.value.find((t: any) => t.flowId === id)
-    if (trade) {
-      // 填充表单数据
-      form.value = {
-        flowId: trade.flowId,
-        specId: trade.specId,
-        businessType: trade.businessType,
-        weightG: trade.weightG,
-        pieceCount: trade.pieceCount,
-        purchasePrice: trade.purchasePrice,
-        sellPrice: trade.sellPrice,
-        customerId: trade.customerId,
-        remark: trade.remark
-      }
-
-      // 设置选择器显示的名称
-      const product = productList.value.find((p: any) => p.specId === trade.specId)
-      if (product) {
-        selectedProductName.value = product.productName
-      }
-
-      const business = businessColumns.find((b: any) => b.value === trade.businessType)
-      if (business) {
-        selectedBusinessType.value = business.text
-      }
-
-      const customer = customerList.value.find((c: any) => c.customerId === trade.customerId)
-      if (customer) {
-        selectedCustomerName.value = customer.customerName
-      }
-    }
-  }).catch(() => {
-    console.error('加载数据失败')
-  })
-}
-
-const onProductConfirm = ({ selectedOptions }: any) => {
-  const selected = selectedOptions[0]
-  selectedProductName.value = selected.text
-  form.value.specId = selected.value
-  
-  const product = productList.value.find(p => p.specId === selected.value)
+const onProductChange = () => {
+  const product = productList.value.find(p => p.specId === form.value.specId)
   if (product) {
     form.value.purchasePrice = product.marketPrice || 0
     form.value.sellPrice = product.marketPrice || 0
   }
-  
-  showProductPicker.value = false
 }
 
-const onBusinessConfirm = ({ selectedOptions }: any) => {
-  const selected = selectedOptions[0]
-  selectedBusinessType.value = selected.text
-  form.value.businessType = selected.value
-  showBusinessPicker.value = false
-}
-
-const onCustomerConfirm = ({ selectedOptions }: any) => {
-  const selected = selectedOptions[0]
-  selectedCustomerName.value = selected.text
-  form.value.customerId = selected.value
-  showCustomerPicker.value = false
+const setBusinessType = (businessType: number) => {
+  form.value.businessType = businessType
+  if (businessType === 3) {
+    form.value.pieceCount = 0
+    form.value.purchasePrice = 0
+    form.value.sellPrice = 0
+    form.value.customerId = 0
+  } else if (businessType === 1) {
+    form.value.sellPrice = 0
+    form.value.customerId = 0
+  }
 }
 
 const goBack = () => {
-  router.push('/')
+  router.push('/trade')
 }
 
 const onSubmit = () => {
-  const api = isEdit.value ? API.TRADE.UPDATE : API.TRADE.ADD
-  const message = isEdit.value ? '编辑交易成功' : '新增交易成功'
-  post(api, form.value).then(() => {
-    showToast(message)
+  if (!form.value.specId) {
+    showToast('请选择物料')
+    return
+  }
+  if (form.value.weightG <= 0) {
+    showToast('交易重量必须大于 0')
+    return
+  }
+  if (form.value.businessType !== 3 && form.value.pieceCount <= 0) {
+    showToast('交易件数必须大于 0')
+    return
+  }
+  if (form.value.businessType !== 3 && form.value.purchasePrice <= 0) {
+    showToast(form.value.businessType === 1 ? '进货单价必须大于 0' : '成本单价必须大于 0')
+    return
+  }
+  if (form.value.businessType === 2 && form.value.sellPrice <= 0) {
+    showToast('卖出单价必须大于 0')
+    return
+  }
+  if (form.value.businessType === 2 && !form.value.customerId) {
+    showToast('卖出交易必须选择客户')
+    return
+  }
+
+  const payload = {
+    specId: form.value.specId,
+    businessType: form.value.businessType,
+    weightG: form.value.weightG,
+    pieceCount: form.value.businessType === 3 ? 0 : form.value.pieceCount,
+    purchasePrice: form.value.businessType === 3 ? 0 : form.value.purchasePrice,
+    sellPrice: form.value.businessType === 2 ? form.value.sellPrice : 0,
+    customerId: form.value.businessType === 2 ? form.value.customerId : null,
+    remark: form.value.remark
+  }
+
+  submitting.value = true
+  post(API.TRADE.ADD, payload).then(() => {
+    showToast('新增交易成功')
     setTimeout(() => {
-      router.push('/')
+      router.push('/trade')
     }, 1500)
-  }).catch(() => {
-    showToast('保存交易失败')
+  }).catch((error: unknown) => {
+    showToast(getErrorMessage(error, '保存交易失败'))
+  }).finally(() => {
+    submitting.value = false
   })
 }
 
 onMounted(() => {
-  const id = route.query.id
-  if (id) {
-    isEdit.value = true
-    loadAndFillForm(Number(id))
-  } else {
-    loadProductList()
-    loadCustomerList()
-  }
+  loadProductList()
+  loadCustomerList()
 })
 </script>
 
@@ -320,7 +247,7 @@ onMounted(() => {
   position: relative;
   z-index: 1;
   padding: 20px;
-  max-width: 500px;
+  max-width: 720px;
   margin: 0 auto;
 }
 
@@ -452,5 +379,63 @@ onMounted(() => {
 .btn-primary:hover {
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(25, 137, 250, 0.35);
+}
+
+.form-select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 42px 0 14px;
+  color: #333;
+  background: #f8f5ef;
+  border: 1px solid #e5dfd4;
+  border-radius: 10px;
+  font-size: 15px;
+  outline: none;
+  cursor: pointer;
+}
+
+.form-select:focus {
+  border-color: #b99a62;
+  box-shadow: 0 0 0 3px rgba(168, 120, 40, 0.1);
+}
+
+.business-segments {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 5px;
+  background: #efebe3;
+  border: 1px solid #e5dfd4;
+  border-radius: 11px;
+}
+
+.segment-button {
+  min-height: 40px;
+  color: #6f6b65;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+
+.segment-button:hover {
+  color: #7d571b;
+  background: rgba(255, 253, 249, 0.75);
+}
+
+.segment-button.active {
+  color: #fff;
+  background: #a87828;
+  border-color: #936820;
+  box-shadow: 0 2px 5px rgba(92, 63, 17, 0.18);
+}
+
+.btn-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  transform: none;
 }
 </style>

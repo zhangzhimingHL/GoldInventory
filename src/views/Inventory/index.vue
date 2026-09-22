@@ -8,15 +8,7 @@
           </svg>
         </div>
         <h1 class="page-title">库存管理</h1>
-        <div class="edit-mode-btn" @click="editMode = !editMode">
-          {{ editMode ? '完成' : '编辑' }}
-        </div>
-        <div v-if="editMode" class="add-btn" @click="openAdd">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-        </div>
+        <div class="readonly-label">由交易自动更新</div>
       </div>
 
       <div class="inventory-list">
@@ -25,7 +17,7 @@
           :key="item.summaryId"
           class="inventory-card"
         >
-          <div class="inventory-icon">📦</div>
+          <div class="inventory-icon">存</div>
           <div class="inventory-content">
             <div class="inventory-name">{{ item.goldSpec?.productName || '-' }}</div>
             <div class="inventory-meta">
@@ -45,7 +37,7 @@
               {{ item.totalPieces }} 件
             </div>
           </div>
-          <div v-if="editMode" class="card-actions">
+          <div v-if="false" class="card-actions">
             <div class="edit-btn" @click="openEdit(item)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
@@ -396,6 +388,14 @@ onMounted(() => {
   cursor: pointer;
   transition: all 0.2s ease;
   box-shadow: 0 2px 8px rgba(25, 137, 250, 0.3);
+}
+
+.readonly-label {
+  padding: 8px 12px;
+  color: #888;
+  background: #fff;
+  border-radius: 10px;
+  font-size: 13px;
 }
 
 .edit-mode-btn:hover {

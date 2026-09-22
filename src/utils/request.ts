@@ -5,23 +5,34 @@ const service = axios.create({
 })
 
 service.interceptors.response.use(
-  response => {
-    return response.data
-  },
+  response => response,
   error => {
     console.error('网络请求错误:', error)
     return Promise.reject(error)
   }
 )
 
-export const get = (url: string, params?: any) => {
-  return service.get(url, { params })
+export const get = async <T = unknown>(url: string, params?: unknown): Promise<T> => {
+  const response = await service.get<T>(url, { params })
+  return response.data
 }
 
-export const post = (url: string, data?: any) => {
-  return service.post(url, data)
+export const post = async <T = unknown>(url: string, data?: unknown): Promise<T> => {
+  const response = await service.post<T>(url, data)
+  return response.data
 }
 
-export const del = (url: string, params?: any) => {
-  return service.delete(url, { params })
+export const del = async <T = unknown>(url: string, params?: unknown): Promise<T> => {
+  const response = await service.delete<T>(url, { params })
+  return response.data
+}
+
+export const getErrorMessage = (error: unknown, fallback: string): string => {
+  if (axios.isAxiosError(error)) {
+    const message = error.response?.data?.message
+    if (typeof message === 'string' && message.trim()) {
+      return message
+    }
+  }
+  return fallback
 }

@@ -8,6 +8,15 @@
           </svg>
         </div>
         <h1 class="page-title">产品管理</h1>
+        <button type="button" class="floating-button" @click="goToAddSpec">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <line x1="12" y1="12" x2="12" y2="5"/>
+            <line x1="12" y1="12" x2="19" y2="12"/>
+            <line x1="12" y1="12" x2="12" y2="19"/>
+            <line x1="12" y1="12" x2="5" y2="12"/>
+          </svg>
+          <span>新增产品</span>
+        </button>
       </div>
 
       <div class="search-card">
@@ -24,9 +33,8 @@
           v-for="item in filteredSpecs"
           :key="item.specId"
           class="spec-card"
-          @click="editSpec(item)"
         >
-          <div class="spec-icon">💎</div>
+          <div class="spec-icon">金</div>
           <div class="spec-content">
             <div class="spec-name">{{ item.productName }}</div>
             <div class="spec-type">{{ item.productType }}</div>
@@ -35,7 +43,6 @@
             <div class="pure-gold">{{ item.pureGoldRate }}%</div>
             <div class="market-price">¥{{ item.marketPrice?.toFixed(2) || '0.00' }}/克</div>
           </div>
-          <div class="more-icon" @click.stop="showActionSheet(item)">⋮</div>
         </div>
 
         <div v-if="specs.length === 0 && !loading" class="empty-state">
@@ -45,45 +52,19 @@
       </div>
     </div>
 
-    <div class="floating-button" @click="goToAddSpec">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-        <line x1="12" y1="12" x2="12" y2="5"/>
-        <line x1="12" y1="12" x2="19" y2="12"/>
-        <line x1="12" y1="12" x2="12" y2="19"/>
-        <line x1="12" y1="12" x2="5" y2="12"/>
-      </svg>
-    </div>
-
-    <div v-if="showAction" class="action-sheet-overlay" @click="showAction = false">
-      <div class="action-sheet" @click.stop>
-        <div class="action-item" @click="handleActionSelect('edit')">
-          <span class="action-icon">✏️</span>
-          <span>编辑</span>
-        </div>
-        <div class="action-item delete" @click="handleActionSelect('delete')">
-          <span class="action-icon">🗑️</span>
-          <span>删除</span>
-        </div>
-        <div class="action-item cancel" @click="showAction = false">
-          <span>取消</span>
-        </div>
-      </div>
-    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { get, del } from '../../utils/request'
+import { get } from '../../utils/request'
 import { API } from '../../config/api'
 
 const router = useRouter()
 const specs = ref<any[]>([])
 const loading = ref(false)
 const searchValue = ref('')
-const showAction = ref(false)
-const currentSpec = ref<any>(null)
 
 const filteredSpecs = computed(() => {
   if (!searchValue.value) return specs.value
@@ -109,32 +90,6 @@ const goBack = () => {
 
 const goToAddSpec = () => {
   router.push('/spec-add')
-}
-
-const editSpec = (spec: any) => {
-  router.push(`/spec-add?id=${spec.specId}`)
-}
-
-const showActionSheet = (spec: any) => {
-  currentSpec.value = spec
-  showAction.value = true
-}
-
-const handleActionSelect = (action: string) => {
-  if (action === 'edit') {
-    editSpec(currentSpec.value)
-  } else if (action === 'delete') {
-    deleteSpec(currentSpec.value.specId)
-  }
-  showAction.value = false
-}
-
-const deleteSpec = (id: number) => {
-  del(`${API.SPEC.DELETE}/${id}`).then(() => {
-    specs.value = specs.value.filter(item => item.specId !== id)
-  }).catch(() => {
-    console.error('删除产品失败')
-  })
 }
 
 onMounted(() => {
@@ -194,6 +149,7 @@ onMounted(() => {
   font-weight: bold;
   color: #333;
   margin: 0;
+  flex: 1;
 }
 
 .search-card {
@@ -342,16 +298,17 @@ onMounted(() => {
 }
 
 .floating-button {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  width: 60px;
-  height: 60px;
+  position: static;
+  width: auto;
+  height: 40px;
+  padding: 0 15px;
   background: linear-gradient(135deg, #ffd700, #ffed4e);
-  border-radius: 20px;
+  border: 0;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 7px;
   cursor: pointer;
   box-shadow: 0 6px 20px rgba(255, 215, 0, 0.3);
   transition: all 0.2s ease;
@@ -359,14 +316,40 @@ onMounted(() => {
 }
 
 .floating-button:hover {
-  transform: scale(1.1);
+  transform: translateY(-1px);
   box-shadow: 0 8px 28px rgba(255, 215, 0, 0.4);
 }
 
 .floating-button svg {
-  width: 28px;
-  height: 28px;
+  width: 19px;
+  height: 19px;
   color: #1a1a2e;
+}
+
+.floating-button span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 820px) {
+  .floating-button {
+    position: fixed;
+    right: 16px;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    width: 54px;
+    height: 54px;
+    padding: 0;
+    border-radius: 16px;
+  }
+
+  .floating-button svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .floating-button span {
+    display: none;
+  }
 }
 
 .action-sheet-overlay {
